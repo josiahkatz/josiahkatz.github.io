@@ -43,7 +43,12 @@ No client secret is needed. Repeat the setup when authorization expires (180
 days). To disconnect, revoke the grant in Spotify and remove the `tokens` entry.
 The public feed caches current and recent music for one minute.
 
-Only explicitly public Strava activities appear. Leave the optional Strava
+The public site shows summaries of all activities the Strava grant can read,
+including private workouts. It omits GPS and map fields. Activity names, dates,
+stats, IDs and links are public, so avoid putting locations in workout names.
+This does not change visibility on Strava.
+
+Leave the optional Strava
 exchange disabled during normal operation. For setup only, set
 `STRAVA_EXCHANGE_ENABLED=true` and a separate random `STRAVA_EXCHANGE_SECRET`.
 POST JSON `{"code":"…"}` to `/api/strava/exchange` with

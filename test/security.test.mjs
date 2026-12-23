@@ -142,7 +142,7 @@ test("music errors never cache or disclose upstream messages", async () => {
   assert.equal(entries.size, 0);
 });
 
-test("Strava publishes only explicitly public workouts", async () => {
+test("Strava includes authorized private workouts and strips location fields", async () => {
   globalThis.fetch = async (url, options) => {
     assert.equal(options.redirect, "manual");
     return url.endsWith("/token")
@@ -151,17 +151,39 @@ test("Strava publishes only explicitly public workouts", async () => {
           { id: 1, visibility: "everyone" },
           { id: 2, visibility: "followers_only" },
           { id: 3 },
-          { id: 4, visibility: "everyone", private: true },
+          {
+            id: 4,
+            visibility: "only_me",
+            private: true,
+            type: "Run",
+            distance: 5000,
+            moving_time: 1500,
+            start_latlng: [1, 2],
+            end_latlng: [3, 4],
+            location_city: "Example",
+            map: { summary_polyline: "route" },
+          },
         ]);
   };
   const result = await recent({
     request,
     env: { STRAVA_CLIENT_ID: "1", STRAVA_CLIENT_SECRET: "test", STRAVA_REFRESH_TOKEN: "test" },
   });
+  const { activities } = await result.json();
   assert.deepEqual(
-    (await result.json()).activities.map((a) => a.id),
-    [1]
+    activities.map((a) => a.id),
+    [1, 2, 3, 4]
   );
+  assert.deepEqual(activities[3], {
+    id: 4,
+    name: "Untitled activity",
+    type: "Run",
+    distance_m: 5000,
+    moving_time_s: 1500,
+    elapsed_time_s: 0,
+    total_elevation_gain_m: 0,
+    strava_url: "https://www.strava.com/activities/4",
+  });
 });
 
 test("exchange rejects GET and unauthenticated POST even when enabled", async () => {

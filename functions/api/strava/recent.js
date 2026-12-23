@@ -57,7 +57,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const limit = parseLimit(url.searchParams.get("limit"));
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}/api/strava/recent?public=1&limit=${limit}`);
+  const cacheKey = new Request(`${url.origin}/api/strava/recent?limit=${limit}`);
 
   const cached = await cache.match(cacheKey);
   if (cached) {
@@ -107,9 +107,7 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
-  const sanitized = activitiesData
-    .filter((activity) => activity?.visibility === "everyone" && !activity.private)
-    .map(sanitizeActivity);
+  const sanitized = activitiesData.map(sanitizeActivity);
 
   const response = new Response(JSON.stringify({ activities: sanitized }), {
     headers: {
