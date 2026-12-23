@@ -81,6 +81,7 @@ test("Spotify requires owner setup, PKCE, matching cookie and state, then retire
   assert.equal((await finish("bad", cookie)).status, 400);
   assert.equal((await finish(state, "")).status, 400);
   globalThis.fetch = async (_, opts) => {
+    assert.equal(opts.redirect, "manual");
     assert.equal(opts.body.get("code_verifier"), cookie.split("=")[1]);
     return Response.json({
       access_token: "private-access",
@@ -107,6 +108,7 @@ test("music refreshes tokens, caches only public fields and limits history", asy
     extra: "private",
   };
   globalThis.fetch = async (url, options) => {
+    assert.equal(options.redirect, "manual");
     calls++;
     if (url.includes("/api/token"))
       return Response.json({
@@ -141,8 +143,9 @@ test("music errors never cache or disclose upstream messages", async () => {
 });
 
 test("Strava publishes only explicitly public workouts", async () => {
-  globalThis.fetch = async (url) =>
-    url.endsWith("/token")
+  globalThis.fetch = async (url, options) => {
+    assert.equal(options.redirect, "manual");
+    return url.endsWith("/token")
       ? Response.json({ access_token: "test" })
       : Response.json([
           { id: 1, visibility: "everyone" },
@@ -150,6 +153,7 @@ test("Strava publishes only explicitly public workouts", async () => {
           { id: 3 },
           { id: 4, visibility: "everyone", private: true },
         ]);
+  };
   const result = await recent({
     request,
     env: { STRAVA_CLIENT_ID: "1", STRAVA_CLIENT_SECRET: "test", STRAVA_REFRESH_TOKEN: "test" },
@@ -225,4 +229,30 @@ test("a failed music load shows one retry and recovers without unsafe links", as
   assert.equal(list.children.length, 1);
   assert.equal(list.children[0].children[0].href, undefined);
   assert.equal(status.children.length, 0);
+});
+
+test("credentialed requests reject upstream redirects without following them", async () => {
+  const env = {
+    SPOTIFY: storage(),
+    STRAVA_CLIENT_ID: "1",
+    STRAVA_CLIENT_SECRET: "test",
+    STRAVA_REFRESH_TOKEN: "test",
+    STRAVA_EXCHANGE_ENABLED: "true",
+    STRAVA_EXCHANGE_SECRET: "test",
+  };
+  await env.SPOTIFY.put("tokens", JSON.stringify({ refresh: "test" }));
+  const modes = [];
+  globalThis.fetch = async (_, options) => {
+    modes.push(options.redirect);
+    return Response.redirect("https://example.org/", 307);
+  };
+  assert.equal((await music({ request, env })).status, 502);
+  assert.equal((await recent({ request, env })).status, 502);
+  const post = new Request(origin + "/api/strava/exchange", {
+    method: "POST",
+    headers: { Authorization: "Bearer test" },
+    body: JSON.stringify({ code: "test" }),
+  });
+  assert.equal((await exchange({ request: post, env })).status, 502);
+  assert.deepEqual(modes, ["manual", "manual", "manual"]);
 });

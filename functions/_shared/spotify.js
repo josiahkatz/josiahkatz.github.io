@@ -7,7 +7,7 @@ export const scopes = "user-read-recently-played user-read-currently-playing";
 export async function getTokens(store, grant) {
   const response = await fetch("https://accounts.spotify.com/api/token", {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     signal: AbortSignal.timeout(5000),
     body: new URLSearchParams({ client_id: clientId, ...grant }),
   });

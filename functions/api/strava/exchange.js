@@ -31,7 +31,7 @@ export async function onRequest({ request, env }) {
 
   const tokenResponse = await fetch(STRAVA_TOKEN_URL, {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: env.STRAVA_CLIENT_ID,
@@ -41,7 +41,7 @@ export async function onRequest({ request, env }) {
     }),
   });
 
-  const data = await tokenResponse.json();
+  const data = tokenResponse.ok ? await tokenResponse.json() : null;
 
   if (!tokenResponse.ok) {
     return new Response(JSON.stringify({ error: "Token exchange failed" }), {

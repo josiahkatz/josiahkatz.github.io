@@ -43,7 +43,7 @@ export async function onRequestGet({ request, env }) {
     const read = async (path) => {
       const response = await fetch("https://api.spotify.com/v1/me/player/" + path, {
         headers: { Authorization: "Bearer " + tokens.access },
-        redirect: "error",
+        redirect: "manual",
         signal: AbortSignal.timeout(5000),
       });
       if (!response.ok) throw new Error("Spotify request failed");

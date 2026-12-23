@@ -66,7 +66,7 @@ export async function onRequestGet({ request, env }) {
 
   const tokenResponse = await fetch(STRAVA_TOKEN_URL, {
     method: "POST",
-    redirect: "error",
+    redirect: "manual",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: env.STRAVA_CLIENT_ID,
@@ -76,7 +76,7 @@ export async function onRequestGet({ request, env }) {
     }),
   });
 
-  const tokenData = await tokenResponse.json();
+  const tokenData = tokenResponse.ok ? await tokenResponse.json() : null;
   const accessToken = tokenData?.access_token;
 
   if (!tokenResponse.ok || !accessToken) {
@@ -92,13 +92,13 @@ export async function onRequestGet({ request, env }) {
   });
 
   const activitiesResponse = await fetch(activitiesUrl.toString(), {
-    redirect: "error",
+    redirect: "manual",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
   });
 
-  const activitiesData = await activitiesResponse.json();
+  const activitiesData = activitiesResponse.ok ? await activitiesResponse.json() : null;
 
   if (!activitiesResponse.ok || !Array.isArray(activitiesData)) {
     return new Response(JSON.stringify({ error: "Failed to load Strava activities" }), {
