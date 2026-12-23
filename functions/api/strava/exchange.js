@@ -1,7 +1,12 @@
 const STRAVA_TOKEN_URL = "https://www.strava.com/oauth/token";
 
-export async function onRequestGet({ request, env }) {
-  if (String(env.STRAVA_EXCHANGE_ENABLED).toLowerCase() !== "true") {
+export async function onRequest({ request, env }) {
+  if (
+    request.method !== "POST" ||
+    String(env.STRAVA_EXCHANGE_ENABLED).toLowerCase() !== "true" ||
+    !env.STRAVA_EXCHANGE_SECRET ||
+    request.headers.get("Authorization") !== `Bearer ${env.STRAVA_EXCHANGE_SECRET}`
+  ) {
     return new Response(JSON.stringify({ error: "Exchange disabled" }), {
       status: 403,
       headers: { "Content-Type": "application/json" },
@@ -15,10 +20,9 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
-  const url = new URL(request.url);
-  const code = url.searchParams.get("code");
+  const { code } = (await request.json().catch(() => null)) || {};
 
-  if (!code) {
+  if (typeof code !== "string" || !code || code.length > 512) {
     return new Response(JSON.stringify({ error: "Missing code" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
@@ -27,6 +31,7 @@ export async function onRequestGet({ request, env }) {
 
   const tokenResponse = await fetch(STRAVA_TOKEN_URL, {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: env.STRAVA_CLIENT_ID,

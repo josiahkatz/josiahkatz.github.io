@@ -86,12 +86,35 @@ export const createPlaceholderCard = (title, subtitle) => {
 
 export const renderPlaceholder = (listEl, count, title, subtitle) => {
   if (!listEl) return;
-  const cards = Array.from({ length: count }, () =>
-    createPlaceholderCard(title, subtitle)
-  );
+  const cards = Array.from({ length: count }, () => createPlaceholderCard(title, subtitle));
   listEl.replaceChildren(...cards);
   listEl.classList.remove("loading");
 };
+
+const isTrustedUrl = (value, domains) => {
+  try {
+    const url = new URL(value);
+    return (
+      url.protocol === "https:" &&
+      !url.username &&
+      !url.password &&
+      !url.port &&
+      domains.some((domain) => url.hostname === domain || url.hostname.endsWith("." + domain))
+    );
+  } catch {
+    return false;
+  }
+};
+
+export const isSafeImage = (value) =>
+  isTrustedUrl(value, [
+    "i.scdn.co",
+    "ytimg.com",
+    "openlibrary.org",
+    "archive.org",
+    "books.google.com",
+    "googleusercontent.com",
+  ]);
 
 export const createMediaCard = ({
   href,
@@ -109,7 +132,9 @@ export const createMediaCard = ({
 
   const link = document.createElement("a");
   link.className = "media-card__link";
-  link.href = href;
+  if (isTrustedUrl(href, ["open.spotify.com", "youtube.com", "strava.com", "openlibrary.org"])) {
+    link.href = href;
+  }
   link.target = "_blank";
   link.rel = "noopener noreferrer";
 
@@ -118,7 +143,7 @@ export const createMediaCard = ({
 
   if (customCoverContent) {
     cover.append(customCoverContent);
-  } else if (coverUrl) {
+  } else if (isSafeImage(coverUrl)) {
     const img = document.createElement("img");
     img.src = coverUrl;
     img.alt = coverAlt;

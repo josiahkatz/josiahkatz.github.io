@@ -1,4 +1,4 @@
-import { initLastfm } from "./lastfm.js";
+import { initSpotify } from "./spotify.js";
 import { initYouTube } from "./youtube.js";
 import { initBooks } from "./books.js";
 import { initStrava } from "./strava.js";
@@ -81,7 +81,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     switch (sectionId) {
       case "now-playing":
-        await initLastfm({ liveDataEnabled, skeletonDelay: SKELETON_DELAY });
+        await initSpotify({ liveDataEnabled, skeletonDelay: SKELETON_DELAY });
         break;
       case "videos":
         await initYouTube({ liveDataEnabled, skeletonDelay: SKELETON_DELAY });

@@ -390,6 +390,16 @@ footer {
 	text-transform: uppercase;
 	font-weight: 800;
 }
+.spotify-link {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: #000;
+}
+@media (prefers-color-scheme: dark) {
+	.spotify-link { color: #fff; }
+}
+#now-playing .media-card__cover img { object-fit: contain; }
 .section-note {
 	margin-top: 12px;
 	font-size: 12px;

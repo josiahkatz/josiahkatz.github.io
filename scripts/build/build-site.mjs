@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, rmSync } from "node:fs";
+import { appendFileSync, cpSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 
 const DIST_DIR = "dist";
@@ -13,7 +13,18 @@ for (const file of STATIC_FILES) {
 }
 
 for (const directory of STATIC_DIRECTORIES) {
-  cpSync(directory, join(DIST_DIR, directory), { recursive: true });
+  cpSync(directory, join(DIST_DIR, directory), {
+    recursive: true,
+    filter: (path) => path !== join("scripts", "build"),
+  });
 }
 
-await import("./hash-assets.mjs");
+const { hashMap } = await import("./hash-assets.mjs");
+for (const path of Object.values(hashMap)) {
+  if (path.startsWith("/")) {
+    appendFileSync(
+      join(DIST_DIR, "_headers"),
+      `\n${path}\n  Cache-Control: public, max-age=31536000, immutable\n`
+    );
+  }
+}

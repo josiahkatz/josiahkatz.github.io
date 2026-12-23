@@ -8,21 +8,7 @@
 /
   Cache-Control: public, max-age=0, must-revalidate
 
-# Hashed assets - immutable, cache for 1 year
-# These files have content hashes in filenames (e.g., styles.a1b2c3d4.css)
-/*.*.css
-  Cache-Control: public, max-age=31536000, immutable
-
-/*.*.js
-  Cache-Control: public, max-age=31536000, immutable
-
-/scripts/*.*.js
-  Cache-Control: public, max-age=31536000, immutable
-
-# Non-hashed JS modules - short cache, always revalidate
-# (These are source files; hashed versions are used in production)
-/scripts/*.js
-  Cache-Control: public, max-age=0, must-revalidate
+# Hashed asset rules are generated during the build.
 
 # Images - cache for 1 month
 /images/*
@@ -35,3 +21,10 @@
 # Fonts (if self-hosted in future)
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Content-Security-Policy: default-src 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://openlibrary.org; img-src 'self' data: https://i.scdn.co https://*.ytimg.com https://*.openlibrary.org https://*.archive.org https://archive.org https://books.google.com https://*.googleusercontent.com

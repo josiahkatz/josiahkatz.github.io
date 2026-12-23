@@ -25,8 +25,6 @@
     <link rel="preload" href="/fonts/dm-serif-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- DNS prefetch for external APIs -->
-    <link rel="dns-prefetch" href="https://ws.audioscrobbler.com">
-    <link rel="dns-prefetch" href="https://itunes.apple.com">
     <link rel="dns-prefetch" href="https://www.googleapis.com">
 
     <!-- Inline critical CSS for above-the-fold content -->
@@ -85,19 +83,22 @@
       <p class="big-type">Josiah Katz</p>
       <main id="main-content">
         <h1>Josiah Katz, VP of Design &amp; Media <span>York, PA</span></h1>
-        <p>As a leader of the product and marketing teams at <a href="https://www.webstaurantstore.com" target="_blank">WebstaurantStore</a>, I'm responsible for the creative problem solvers who handle our user experiences, front-end development, graphic design, photography, 3D rendering, videography and social&nbsp;media.</p>
+        <p>As a leader of the product and marketing teams at <a href="https://www.webstaurantstore.com" target="_blank" rel="noopener noreferrer">WebstaurantStore</a>, I'm responsible for the creative problem solvers who handle our user experiences, front-end development, graphic design, photography, 3D rendering, videography and social&nbsp;media.</p>
 
         <section class="media-section" id="now-playing">
           <div class="section-header">
             <div>
               <h2>Recently Played</h2>
-              <p class="section-kicker" data-lastfm-status aria-live="polite"></p>
+              <p class="section-kicker" data-spotify-status aria-live="polite"></p>
             </div>
-            <a class="section-link" href="https://www.last.fm/user/josiahkatz" target="_blank" rel="noopener">View profile</a>
+            <a class="section-link spotify-link" href="https://open.spotify.com/" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1.03.25c-2.82-1.72-6.38-2.11-10.56-1.15a.75.75 0 1 1-.34-1.46c4.58-1.05 8.51-.6 11.68 1.34a.75.75 0 0 1 .25 1.02zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.23-1.99-8.15-2.57-11.97-1.41a.94.94 0 1 1-.54-1.8c4.36-1.32 9.78-.68 13.49 1.6a.94.94 0 0 1 .31 1.3zm.13-3.42C15.22 8.3 8.8 8.09 5.08 9.22a1.12 1.12 0 1 1-.65-2.15c4.27-1.3 11.36-1.05 15.81 1.6a1.13 1.13 0 0 1-1.14 1.94z"/></svg>
+              Spotify
+            </a>
           </div>
-          <ul class="media-row" data-lastfm-list></ul>
+          <ul class="media-row" data-spotify-list></ul>
           <noscript>
-            <p class="section-note">JavaScript is required to load Last.fm activity. Please enable JavaScript or visit my <a href="https://www.last.fm/user/josiahkatz" target="_blank" rel="noopener">Last.fm profile</a> directly.</p>
+            <p class="section-note">Enable JavaScript to see recently played tracks from Spotify.</p>
           </noscript>
         </section>
 

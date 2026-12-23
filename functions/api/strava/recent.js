@@ -57,7 +57,7 @@ export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const limit = parseLimit(url.searchParams.get("limit"));
   const cache = caches.default;
-  const cacheKey = new Request(`${url.origin}/api/strava/recent?limit=${limit}`);
+  const cacheKey = new Request(`${url.origin}/api/strava/recent?public=1&limit=${limit}`);
 
   const cached = await cache.match(cacheKey);
   if (cached) {
@@ -66,6 +66,7 @@ export async function onRequestGet({ request, env }) {
 
   const tokenResponse = await fetch(STRAVA_TOKEN_URL, {
     method: "POST",
+    redirect: "error",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: env.STRAVA_CLIENT_ID,
@@ -91,6 +92,7 @@ export async function onRequestGet({ request, env }) {
   });
 
   const activitiesResponse = await fetch(activitiesUrl.toString(), {
+    redirect: "error",
     headers: {
       Authorization: `Bearer ${accessToken}`,
     },
@@ -105,12 +107,14 @@ export async function onRequestGet({ request, env }) {
     });
   }
 
-  const sanitized = activitiesData.map(sanitizeActivity);
+  const sanitized = activitiesData
+    .filter((activity) => activity?.visibility === "everyone" && !activity.private)
+    .map(sanitizeActivity);
 
   const response = new Response(JSON.stringify({ activities: sanitized }), {
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "public, max-age=0, s-maxage=1800, stale-while-revalidate=7200",
+      "Cache-Control": "public, max-age=0, s-maxage=300",
     },
   });
 

@@ -1,12 +1,10 @@
+import { config } from "../../scripts/config.js";
 import { checkEnvOrFail } from "../_shared/env-validation.js";
 
 export async function onRequestGet({ request, env }) {
   const { searchParams } = new URL(request.url);
   const channelId = searchParams.get("channelId");
-  const requestedMaxResults = Number.parseInt(searchParams.get("maxResults") || "6", 10);
-  const maxResults = String(
-    Number.isFinite(requestedMaxResults) ? Math.min(Math.max(requestedMaxResults, 1), 50) : 6
-  );
+  const maxResults = String(config.youtube.maxResults);
   const cache = caches.default;
 
   if (!channelId) {
@@ -14,6 +12,10 @@ export async function onRequestGet({ request, env }) {
       status: 400,
       headers: { "Content-Type": "application/json" },
     });
+  }
+
+  if (channelId !== config.youtube.channelId) {
+    return Response.json({ error: "Invalid channelId" }, { status: 400 });
   }
 
   const envError = checkEnvOrFail(env, ["YOUTUBE_API_KEY"]);
@@ -45,7 +47,7 @@ export async function onRequestGet({ request, env }) {
   const channelData = await channelResponse.json();
 
   if (!channelResponse.ok) {
-    return new Response(JSON.stringify(channelData), {
+    return new Response(JSON.stringify({ error: "YouTube unavailable" }), {
       status: channelResponse.status,
       headers: { "Content-Type": "application/json" },
     });
@@ -71,7 +73,7 @@ export async function onRequestGet({ request, env }) {
   const playlistData = await playlistResponse.json();
 
   if (!playlistResponse.ok) {
-    return new Response(JSON.stringify(playlistData), {
+    return new Response(JSON.stringify({ error: "YouTube unavailable" }), {
       status: playlistResponse.status,
       headers: { "Content-Type": "application/json" },
     });
@@ -95,7 +97,7 @@ export async function onRequestGet({ request, env }) {
     const detailsData = await detailsResponse.json();
 
     if (!detailsResponse.ok) {
-      return new Response(JSON.stringify(detailsData), {
+      return new Response(JSON.stringify({ error: "YouTube unavailable" }), {
         status: detailsResponse.status,
         headers: { "Content-Type": "application/json" },
       });

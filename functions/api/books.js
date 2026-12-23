@@ -7,20 +7,21 @@ export async function onRequestGet({ request, env }) {
   const cache = caches.default;
 
   if (!query) {
-    return new Response(
-      JSON.stringify({ error: "Missing query" }),
-      {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      }
-    );
+    return new Response(JSON.stringify({ error: "Missing query" }), {
+      status: 400,
+      headers: { "Content-Type": "application/json" },
+    });
   }
 
-  if (edition && !/^OL\d+M$/.test(edition)) {
+  if (edition && !/^OL\d{1,15}M$/.test(edition)) {
     return new Response(JSON.stringify({ error: "Invalid Open Library edition" }), {
       status: 400,
       headers: { "Content-Type": "application/json" },
     });
+  }
+
+  if (query.length > 300 || !/^(intitle|inauthor):\S/.test(query)) {
+    return Response.json({ error: "Invalid query" }, { status: 400 });
   }
 
   const envError = checkEnvOrFail(env, ["GOOGLE_BOOKS_API_KEY"]);
@@ -74,21 +75,25 @@ export async function onRequestGet({ request, env }) {
     data = await upstreamResponse.json();
   }
 
+  if (!upstreamResponse.ok) {
+    return Response.json(
+      { error: "Books unavailable" },
+      {
+        status: 502,
+        headers: { "Cache-Control": "no-store" },
+      }
+    );
+  }
   data.matchType = matchType;
 
   const response = new Response(JSON.stringify(data), {
     status: upstreamResponse.status,
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": upstreamResponse.ok
-        ? "public, max-age=0, s-maxage=86400, stale-while-revalidate=172800"
-        : "no-store",
+      "Cache-Control": "public, max-age=0, s-maxage=86400, stale-while-revalidate=172800",
     },
   });
 
-  // A transient Google Books error should never hide a cover for a full day.
-  if (upstreamResponse.ok) {
-    await cache.put(cacheKey, response.clone());
-  }
+  await cache.put(cacheKey, response.clone());
   return response;
 }

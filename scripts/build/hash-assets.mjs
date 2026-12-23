@@ -225,11 +225,8 @@ function processAssets() {
     // Store mapping
     jsHashMap.set(relativePath, hashedFilename);
 
-    // Add to main hashMap for HTML updates
-    if (relativePath === "scripts/main.js") {
-      hashMap[`./scripts/main.js`] = `./scripts/${hashedFilename}`;
-      hashMap[`/scripts/main.js`] = `/scripts/${hashedFilename}`;
-    }
+    hashMap[`./${relativePath}`] = `./${dir}/${hashedFilename}`;
+    hashMap[`/${relativePath}`] = `/${dir}/${hashedFilename}`;
   }
 
   return hashMap;
@@ -302,7 +299,7 @@ console.log("  Asset Hashing & Minification");
 console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
 
 cleanOldHashedFiles();
-const hashMap = processAssets();
+export const hashMap = processAssets();
 updateHtmlFiles(hashMap);
 
 console.log("\n✅ Asset processing complete!\n");

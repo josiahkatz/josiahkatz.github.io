@@ -96,13 +96,13 @@ The homepage displays live data from multiple APIs. This is orchestrated through
    - `main.js` observes sections and calls the appropriate init function
 
 2. **Service-Specific Modules** (`scripts/*.js`):
-   - `lastfm.js` - Now playing / recent tracks (uses iTunes Search for album art fallback)
+   - `spotify.js` - Now playing / recent tracks
    - `youtube.js` - Latest videos (decodes HTML entities in titles, duration badges)
    - `books.js` - Currently reading (Open Library covers, identifier-matched Google Books fallback)
    - `strava.js` - Recent workouts with mock data support
 
    **API Data Source Decisions:**
-   - Last.fm provides music data; iTunes Search is fallback for album art
+   - Spotify provides music data and album art
    - Open Library supplies book metadata and preferred covers; Google Books fills missing covers using edition ISBNs, with validated title/author matching as a fallback
    - Strava responses are sanitized server-side to strip all location/map fields for privacy
 
@@ -122,6 +122,7 @@ The homepage displays live data from multiple APIs. This is orchestrated through
    - Configurable retry count (default: 3)
 
 4. **Cloudflare Pages Functions** (`functions/api/`):
+   - `/api/spotify/recent` - Fetches recent tracks with the production `SPOTIFY` KV binding
    - `/api/youtube` - Proxies YouTube API (keeps API key server-side)
    - `/api/books` - Proxies Google Books API
    - `/api/strava/recent` - Fetches and sanitizes Strava activities (strips location/map data)
@@ -159,7 +160,7 @@ const DEV_MODE = false; // Set to true for local dev without hitting APIs
 
 All dynamic content (music, videos, books, workouts) uses a unified card structure:
 
-**Standard card** (Last.fm, YouTube, Books):
+**Standard card** (Spotify, YouTube, Books):
 - Cover area with image or badge
 - Meta section with title and subtitle
 
@@ -191,7 +192,7 @@ For development without hitting Strava API:
 **Implemented Features:**
 - Skip-to-main-content link (WCAG 2.1 Level A compliance)
 - JSON-LD structured data (schema.org Person markup with social profiles)
-- DNS prefetch for external APIs (Last.fm, iTunes, Google APIs)
+- DNS prefetch for external APIs (Google APIs)
 - Noscript fallbacks with direct links to external profiles
 - Semantic HTML and ARIA attributes where appropriate
 

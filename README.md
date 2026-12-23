@@ -28,3 +28,23 @@ npm run test:visual   # Visual regression tests
 ## Contributing
 
 See [CLAUDE.md](./CLAUDE.md) for detailed architecture docs and development patterns.
+
+## Live data
+
+Create a dedicated Cloudflare KV namespace and bind it to the **production**
+Pages project as `SPOTIFY`. Keep preview deployments separate. Deploy the code.
+In the namespace, add a `setup` entry with a random one-time password of at least
+32 characters. Open https://josiahkatz.com/api/spotify/connect, enter that password
+and authorize the site with the owner's Spotify account. The callback deletes
+`setup` and stores the OAuth tokens in KV. Delete `setup` if you abandon setup.
+
+The Spotify app uses PKCE with https://josiahkatz.com/api/spotify/callback.
+No client secret is needed. Repeat the setup when authorization expires (180
+days). To disconnect, revoke the grant in Spotify and remove the `tokens` entry.
+The public feed caches current and recent music for one minute.
+
+Only explicitly public Strava activities appear. Leave the optional Strava
+exchange disabled during normal operation. For setup only, set
+`STRAVA_EXCHANGE_ENABLED=true` and a separate random `STRAVA_EXCHANGE_SECRET`.
+POST JSON `{"code":"…"}` to `/api/strava/exchange` with
+`Authorization: Bearer <STRAVA_EXCHANGE_SECRET>` over HTTPS. Disable it after use.
