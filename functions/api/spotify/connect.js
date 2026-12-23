@@ -36,7 +36,14 @@ export async function onRequest({ request, env }) {
       <p>Your current song and eight recently played tracks will be public.</p>
       <form method="post"><label>One-time setup key <input name="key" type="password" required autocomplete="off"></label>
       <button>Connect Spotify</button></form></html>`,
-      { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } }
+      {
+        headers: {
+          ...headers,
+          // no-referrer would send Origin: null on the same-origin form POST.
+          "Referrer-Policy": "same-origin",
+          "Content-Type": "text/html; charset=utf-8",
+        },
+      }
     );
   }
   if (request.method !== "POST" || request.headers.get("Origin") !== origin)

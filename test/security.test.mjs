@@ -46,17 +46,22 @@ test("Spotify requires owner setup, PKCE, matching cookie and state, then retire
   const env = { SPOTIFY: storage() };
   const key = "a".repeat(40);
   await env.SPOTIFY.put("setup", key);
-  const start = (key) =>
+  const form = await connect({ request: new Request(origin + "/api/spotify/connect"), env });
+  assert.equal(form.headers.get("referrer-policy"), "same-origin");
+  const start = (key, source = origin) =>
     connect({
       request: new Request(origin + "/api/spotify/connect", {
         method: "POST",
-        headers: { Origin: origin },
+        headers: { Origin: source },
         body: new URLSearchParams({ key }),
       }),
       env,
     });
   assert.equal((await start("wrong")).status, 403);
+  assert.equal((await start(key, "null")).status, 403);
+  assert.equal((await start(key, "https://example.org")).status, 403);
   const response = await start(key);
+  assert.equal(response.headers.get("referrer-policy"), "no-referrer");
   const url = new URL(response.headers.get("location"));
   assert.equal(url.origin, "https://accounts.spotify.com");
   assert.equal(
